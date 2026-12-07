@@ -94,4 +94,4 @@ docker compose -f compose.prod.yml up -d --build
 ソースコードは [MIT License](LICENSE) です。
 
 ただし、**画像(写真・技術ロゴ)とサイトに掲載している文章・プロフィール・作品情報は対象外**です。
-詳しくは [LICENSE](LICENSE) の「適用範囲」を見てください。
+詳しくは [docs/LICENSE-SCOPE.md](docs/LICENSE-SCOPE.md) を見てください。

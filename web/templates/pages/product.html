@@ -119,8 +119,9 @@
                                 <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer">
                                     <i class="{{ .IconClass }}" aria-hidden="true"></i>
                                     {{ .Label }}<span class="visually-hidden">(新しいタブで開きます)</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square external-link-icon" aria-hidden="true"></i>
                                 </a>
+                                {{/* ★外部リンクの印は <a> の外に置く(押せる範囲に含めない。トップページとそろえてある)。 */}}
+                                <i class="fa-solid fa-arrow-up-right-from-square external-link-icon" aria-hidden="true"></i>
                             </li>
                             {{ end }}
                         </ul>

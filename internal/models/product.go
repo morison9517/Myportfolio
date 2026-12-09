@@ -76,6 +76,13 @@ type Product struct {
 	// ★既定(false)は「両方に出す」。skill.go の HideOnTop と同じ考え方。
 	HideOnTop bool `yaml:"hide_on_top"`
 
+	// WIP = true にすると、詳細ページ(/products/Slug)が404になり、
+	// 「鋭意制作中のページです！」と出る。説明をまだ書いていない作品向け。
+	//
+	// ★カードはトップページ・/products に今までどおり出る(押すとそのページになる)。
+	//   カードごと隠したいときは、.md を置かないこと。
+	WIP bool `yaml:"wip"`
+
 	// ---------- ここから下は詳細ページ(/products/Slug)だけで使う ----------
 	//
 	// ★どれも空にすると、画面側がその見出しごと出さない。

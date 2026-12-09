@@ -29,6 +29,7 @@ import (
 	"net/http"
 	"net/mail"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -126,6 +127,19 @@ func createInquiry(c *gin.Context, cfg *config.Config) {
 		}
 
 		log.Printf("[contact] スパム対策を確かめられませんでした(通します): %v", err)
+	}
+
+	// --- 送りすぎの制限(contactlimit.go) ---
+	//
+	// ★入力チェックとスパム対策の後に置く理由
+	//   その前で数えると、入力を間違えて直しただけの人まで枠を使ってしまう。
+	//   ここまで来たものは保存してメールを送るので、ここで数える。
+	if !reserveContactSlot(c.ClientIP(), time.Now()) {
+		log.Printf("[contact] 送信が多すぎるため弾きました(%s)", c.ClientIP())
+		c.JSON(http.StatusTooManyRequests, gin.H{
+			"error": "短時間に送信が続いたため、受け付けを一時停止しています。お手数ですが、時間をおいて試してください。",
+		})
+		return
 	}
 
 	inquiry := models.Inquiry{

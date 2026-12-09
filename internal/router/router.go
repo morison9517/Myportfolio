@@ -23,6 +23,7 @@ package router
 
 import (
 	"fmt"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 
@@ -140,4 +141,42 @@ func New(cfg *config.Config) (*gin.Engine, error) {
 	handlers.RegisterErrorRoutes(r)
 
 	return r, nil
+}
+
+// Handler = 受付(Gin)を、HEADにも答えられる形で包んで返す。main.go から使う。
+//
+// ▼ なぜ必要か
+//
+//	HEAD は「中身は要らないので、返事の見出し(ヘッダー)だけください」という依頼。
+//	死活監視やリンクチェッカーがよく使う。
+//	ところが Gin は r.GET で登録したURLに HEAD を通さないので、
+//	全ページが「404 見つからない」になり、サイトが落ちていると判断されてしまう。
+//
+// ▼ ★URLごとに r.HEAD を足さない理由
+//
+//	足し忘れが起きるうえ、/admin のように Group に付けたログイン必須の仕掛けを
+//	写し漏らすと、HEAD だけ素通りになる。
+//	ここで「HEAD は GET として処理する」と1か所で決めれば、
+//	仕掛けもページもGETとまったく同じ道を通る。
+//
+// ▼ ★本文はどこで消えるのか
+//
+//	Goの http.Server は、元の依頼が HEAD なら書かれた本文を送らない。
+//	Gin に渡すのは GET に書き換えた写しなので、元の依頼は HEAD のまま残り、
+//	見出しだけが返る。
+func Handler(engine *gin.Engine) http.Handler {
+	inner := engine.Handler()
+
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Method == http.MethodHead {
+			// ★元の依頼は書き換えない(写しを作る)。
+			//   書き換えると http.Server が HEAD だと分からなくなり、本文まで送ってしまう。
+			asGet := req.Clone(req.Context())
+			asGet.Method = http.MethodGet
+			inner.ServeHTTP(w, asGet)
+			return
+		}
+
+		inner.ServeHTTP(w, req)
+	})
 }

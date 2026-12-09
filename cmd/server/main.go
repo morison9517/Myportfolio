@@ -23,11 +23,16 @@ package main
 import (
 	"flag"
 	"log"
+	"net/http"
+	"time"
 
 	"case_gin/internal/config"
 	"case_gin/internal/database"
 	"case_gin/internal/router"
 )
+
+// ヘッダーを受け取り終えるまで待つ長さ(main の http.Server で使う)。
+const readHeaderTimeout = 10 * time.Second
 
 func main() {
 	// ▼ -reset-db を付けて起動すると、DBを作り直して終了する。
@@ -40,6 +45,12 @@ func main() {
 
 	// --- 1. 設定を読む ---
 	cfg := config.Load()
+
+	// ★本番で危ない設定(SECRET_KEY が見本のまま等)なら、ここで止める。
+	//   DBに繋ぐより前に確かめるのは、原因のログを最初に出すため。
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("[起動失敗] %v", err)
+	}
 
 	// --- 2. DBに繋ぐ ---
 	if err := database.Connect(cfg); err != nil {
@@ -75,7 +86,18 @@ func main() {
 	addr := ":" + cfg.Port
 	log.Printf("[起動] http://localhost%s で待ち受けます", addr)
 
-	if err := r.Run(addr); err != nil {
+	// ★r.Run(addr) ではなく http.Server を自分で組み立てている理由
+	//   router.Handler で包まないと、HEAD の依頼が全部404になるため(router.go 参照)。
+	server := &http.Server{
+		Addr:    addr,
+		Handler: router.Handler(r),
+
+		// ★見出し(ヘッダー)を少しずつしか送ってこない相手を、いつまでも待たない。
+		//   待ち続けると、わざと遅く送る相手だけで接続が埋まってしまう。
+		ReadHeaderTimeout: readHeaderTimeout,
+	}
+
+	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("[起動失敗] %v", err)
 	}
 }

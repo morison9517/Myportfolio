@@ -454,9 +454,9 @@ crontab -e
 > Nginx を止めずに済むため、更新のたびにサイトが落ちません。
 > `prod.conf` の 80番に置いた `/.well-known/acme-challenge/` がこのためのものです。
 
-### ⑥ 動作を確認したら HSTS を有効にする
+### ⑥ HSTS について(有効にしてあります)
 
-`docker/nginx/prod.conf` の443ブロックにある次の行のコメントを外します。
+`docker/nginx/prod.conf` の443ブロックで、次の行を有効にしています。
 
 ```
 add_header Strict-Transport-Security "max-age=31536000" always;
@@ -466,7 +466,8 @@ add_header Strict-Transport-Security "max-age=31536000" always;
 
 > ★**一度覚えさせると、期間中(1年)は取り消せません。**
 > 証明書が切れるとサイトが完全に開けなくなります。
-> HTTPSが数日安定して動くことを確認してから有効にしてください。
+> 新しいドメインで一から立ち上げるときは、HTTPSが数日安定して動くことを
+> 確認するまで、この行をコメントにしておいてください。
 
 ### 参考: AWSのロードバランサーに任せる方法
 

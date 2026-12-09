@@ -287,8 +287,14 @@ body.dark .product-detail-date {
 
 /* ★アイコンの下に名前を置いた小さな枠を、中央に詰めて並べ、入りきらなければ折り返す。
      ★grid の 1fr で並べないこと。列がページ幅いっぱいに引き伸ばされて、間が空きすぎる。
-     枠の幅は名前の長さで決まる(下の min-width 〜 max-width の間)。 */
+   ▼ ★枠の幅は、名前の長さに関係なく全部同じにする。
+     名前に合わせて幅を変えると、行ごとの並びが左右対称にならない。
+     (スマホで Spotify Web API だけ広くなって次の行へ送られ、
+      1行目が Django・SQLite の2つになり、SQLite が中心から右へずれていた)
+   --tech-gap-x = 横の間隔。枠の幅の計算にも使うので、変えるときはここだけ。 */
 .product-tech-list {
+    --tech-gap-x: 2.6rem;
+
     list-style: none;
     margin: 0;
     padding: 0;
@@ -296,14 +302,13 @@ body.dark .product-detail-date {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1.4rem 1.6rem;
+    gap: 1.4rem var(--tech-gap-x);
 }
 
-/* min-width … 「Go」のような短い名前でも、枠どうしが近づきすぎないように。
-   max-width … 「Azure Virtual Machine」のような長い名前は、ここで折り返す。 */
+/* 枠の幅は 6.5rem。ただし画面が狭いときは、1行に3つ入る幅まで縮める。
+   ★長い名前(Spotify Web API・Azure Virtual Machine など)は枠の中で折り返す。 */
 .product-tech-item {
-    min-width: 88px;
-    max-width: 9em;
+    width: min(6.5rem, calc((100% - 2 * var(--tech-gap-x)) / 3));
 
     display: flex;
     flex-direction: column;
@@ -434,6 +439,15 @@ body.dark .product-detail-date {
     padding: 0.8rem 1.4rem 1.4rem;
 }
 
+/* ---------- タブレット用 ---------- */
+/* ★使用技術・インフラの横の間隔を、PC(2.6rem)より少し狭める。
+     この幅だと 2.6rem では5つが1行に入らず、4つと1つに分かれてしまう。 */
+@media (max-width: 900px) {
+    .product-tech-list {
+        --tech-gap-x: 2rem;
+    }
+}
+
 /* ---------- スマホ用 ---------- */
 @media (max-width: 768px) {
     .product-hero img {
@@ -443,6 +457,11 @@ body.dark .product-detail-date {
     /* スマホは画面が狭いので、1枚だけの写真も横幅いっぱいに戻す。 */
     .product-body > .product-photo {
         width: auto;
+    }
+
+    /* 使用技術・インフラが1行に3つ入るよう、横の間隔を狭める。 */
+    .product-tech-list {
+        --tech-gap-x: 0.9rem;
     }
 
     .photo-viewer .modal-head {

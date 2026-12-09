@@ -193,12 +193,6 @@ func Load() *Config {
 		GAMeasurementID: env("GA_MEASUREMENT_ID", ""),
 	}
 
-	// ★本番で割り印が初期値のままだと、メモの中身を偽造される。
-	//   起動時に気づけるよう、警告を出す。
-	if cfg.IsProduction() && cfg.SecretKey == "dev-secret-key-change-me" {
-		log.Println("[config] ⚠ 本番なのに SECRET_KEY が初期値のままです")
-	}
-
 	// ★合言葉が空のままだと管理ページに誰も入れない(空の入力も弾く作りなので、
 	//   誰でも入れてしまうことはない)。気づけるように知らせておく。
 	if cfg.AdminEmail == "" || cfg.AdminPassword == "" {
@@ -218,6 +212,37 @@ func Load() *Config {
 	}
 
 	return cfg
+}
+
+// placeholderSecretKeys = 割り印として使ってはいけない値。
+//
+//	コードの初期値(SECRET_KEY 未設定のとき)と、.env.example の見本の2つ。
+//	★.env.example の見本を変えたら、ここも合わせること。
+var placeholderSecretKeys = map[string]bool{
+	"dev-secret-key-change-me":                   true,
+	"please-change-this-to-a-long-random-string": true,
+}
+
+// Validate = 本番で動かしてはいけない設定になっていないかを確かめる。
+//
+// ▼ ★割り印(SECRET_KEY)が見本のままなら、本番では起動させない
+//
+//	見本の値はGitHubで誰でも読める。その値で署名されたメモ(Cookie)は
+//	誰でも作れるので、「管理者としてログイン済み」のメモを偽造され、
+//	管理ページ(問い合わせの氏名・メール・本文)を丸ごと読まれてしまう。
+//	警告だけだとログを見ない限り気づかないので、起動そのものを止める。
+//
+//	開発中は見本のままで困らないので、止めない。
+func (c *Config) Validate() error {
+	if !c.IsProduction() {
+		return nil
+	}
+
+	if placeholderSecretKeys[c.SecretKey] {
+		return fmt.Errorf("SECRET_KEY が見本のままです。.env に長いランダムな文字列を設定してください(作り方は docs/DEPLOY.md)")
+	}
+
+	return nil
 }
 
 // MailEnabled = メールを送れる設定がそろっているか。

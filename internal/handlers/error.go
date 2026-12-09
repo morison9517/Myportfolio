@@ -104,6 +104,25 @@ func ShowError(c *gin.Context, status int) {
 		page = fallbackErrorPage
 	}
 
+	showErrorPage(c, status, page)
+}
+
+// ShowErrorWithMessage = ShowError と同じだが、エラーの内容(日本語)だけ差し替える。
+//
+//	例:制作中の作品ページ(page.go の productDetail)
+//	    handlers.ShowErrorWithMessage(c, http.StatusNotFound, "鋭意制作中のページです！")
+//	    return
+func ShowErrorWithMessage(c *gin.Context, status int, message string) {
+	page, ok := errorPages[status]
+	if !ok {
+		page = fallbackErrorPage
+	}
+
+	page.Message = message
+	showErrorPage(c, status, page)
+}
+
+func showErrorPage(c *gin.Context, status int, page errorPage) {
 	if strings.HasPrefix(c.Request.URL.Path, "/api/") {
 		c.AbortWithStatusJSON(status, gin.H{"error": page.Message})
 		return

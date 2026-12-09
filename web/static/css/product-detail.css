@@ -21,6 +21,17 @@
     max-width: 760px;
 }
 
+/* ▼ ★文字の大きさは、トップページの同じ種類の文字にそろえてある。
+       本文・リンク          1rem    (自己紹介の文・連絡先)
+       年月 / イベント名     0.9rem / 0.95rem(作品カード)
+       賞のバッジ            0.8rem  (作品カード。products.css のものをそのまま使う)
+       小見出し(Home など) 1.25rem (作品カードの題名)
+       使用技術・インフラ名  1.3rem  (スキル名)
+       見出し(搭載した機能など)1.5rem (トップの文字の段 3 / 2.5 / 2 / 1.5 / 1.3 / 1.25 / 1 から、
+                                       小見出しのひとつ上の段)
+     ★トップページは、スマホでも本文の大きさを変えていない。ここも変えない。
+     ★題名(h1)と「作品一覧へ戻る」は sub-page.css のもの(ほかのページと共通)。 */
+
 /* ★sub-page.css の h1 の大きさは cqi(.container の幅)で決めている。
      ここにも基準を作っておかないと、画面全体の幅が基準になってしまう。 */
 @supports (container-type: inline-size) {
@@ -98,6 +109,7 @@
 /* ★opacity はここ(中の span)に付ける。親の <p> は font-fade なので付けない。
      値はカードの .product-date とそろえてある。 */
 .product-detail-date {
+    font-size: 0.9rem;
     opacity: 0.8;
 }
 
@@ -109,7 +121,7 @@ body.dark .product-detail-date {
     margin: 1.6rem auto 0;
     max-width: 34em;
 
-    font-size: 1.1rem;
+    font-size: 1rem;
     line-height: 1.9;
     text-align: center;
 }
@@ -129,7 +141,7 @@ body.dark .product-detail-date {
     margin: 3rem 0 1.2rem;
     padding-bottom: 0.5rem;
 
-    font-size: 1.4rem;
+    font-size: 1.5rem;
 
     border-bottom: 1px solid var(--divider-color);
 
@@ -144,7 +156,18 @@ body.dark .product-detail-date {
 
 .product-body h3 {
     margin: 2rem 0 0.6rem;
-    font-size: 1.15rem;
+    font-size: 1.25rem;
+}
+
+/* ★2つ目以降の小見出し(Song・Search など)は、前の小見出しとの区切りが
+     はっきり分かるよう、上を大きく空ける。最初の小見出し(Home)は上の 2rem のまま。
+   ★見出し(h2)のすぐ下に来たときは、h2 と離れすぎないよう 2rem に戻す。 */
+.product-body h3 ~ h3 {
+    margin-top: 10rem;
+}
+
+.product-body h2 + h3 {
+    margin-top: 2rem;
 }
 
 /* 段落の行の高さは legal.css の本文とそろえてある。 */
@@ -176,6 +199,7 @@ body.dark .product-detail-date {
     color: var(--hover-color);
 }
 
+/* ★外部リンクの印(大きさは base.css のまま)。</a> の後ろに置かれている(product_markdown.go)。 */
 .product-body .external-link-icon {
     margin-left: 0.3em;
 }
@@ -189,6 +213,13 @@ body.dark .product-detail-date {
 /* ---------- 写真 ---------- */
 .product-photo {
     margin: 1.8rem 0;
+}
+
+/* 1枚だけの写真は、文章の横幅の8割にして中央に置く。
+   ★横並び(.product-photo-row の中)のものは対象外。あちらは枠いっぱいに並べる。 */
+.product-body > .product-photo {
+    width: 80%;
+    margin-inline: auto;
 }
 
 /* ★写真の周りに枠を付けるのは、スクリーンショットの端が
@@ -254,26 +285,32 @@ body.dark .product-detail-date {
 /* ★.product-section には上の余白を付けない。間隔は h2 の margin-top(3rem)だけで取る。
      両方に付けると二重になり、詳細内容との間だけ広く空く。 */
 
-/* ★アイコンの下に名前を置いた小さな枠を、入るだけ横に並べる。
-     auto-fill … 幅を見て列の数をブラウザが決める。何pxで折り返すかを書かなくてよい。
-     ★auto-fit にしないこと。数が少ないと1つずつが横に伸びて、間延びする。 */
+/* ★アイコンの下に名前を置いた小さな枠を、中央に詰めて並べ、入りきらなければ折り返す。
+     ★grid の 1fr で並べないこと。列がページ幅いっぱいに引き伸ばされて、間が空きすぎる。
+     枠の幅は名前の長さで決まる(下の min-width 〜 max-width の間)。 */
 .product-tech-list {
     list-style: none;
     margin: 0;
     padding: 0;
 
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-    gap: 1.4rem 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.4rem 1.6rem;
 }
 
+/* min-width … 「Go」のような短い名前でも、枠どうしが近づきすぎないように。
+   max-width … 「Azure Virtual Machine」のような長い名前は、ここで折り返す。 */
 .product-tech-item {
+    min-width: 88px;
+    max-width: 9em;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
 
-    font-size: 0.9rem;
+    font-size: 1.3rem;
     line-height: 1.4;
     text-align: center;
 
@@ -379,7 +416,7 @@ body.dark .product-detail-date {
 
 .photo-viewer-caption {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1rem;
 }
 
 /* ★縦長のスクリーンショットでも画面からはみ出さないよう、高さに上限を付ける。
@@ -403,17 +440,9 @@ body.dark .product-detail-date {
         max-height: 240px;
     }
 
-    .product-summary {
-        font-size: 1rem;
-    }
-
-    .product-body h2,
-    .product-section h2 {
-        font-size: 1.2rem;
-    }
-
-    .product-body p {
-        font-size: 0.95rem;
+    /* スマホは画面が狭いので、1枚だけの写真も横幅いっぱいに戻す。 */
+    .product-body > .product-photo {
+        width: auto;
     }
 
     .photo-viewer .modal-head {

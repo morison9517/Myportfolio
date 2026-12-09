@@ -240,6 +240,10 @@ func plainText(node ast.Node, source []byte) string {
 // ★見た目(外部リンクの印)と「新しいタブで開きます」の読み上げは、
 //
 //	詳細ページ下の「リンク」と同じにしてある(product.html)。
+//
+// ★外部リンクの印は </a> の後ろに置く(押せる範囲・下線に含めない)。
+//
+//	トップページなど、サイトのほかの場所とそろえてある。
 func renderLink(w io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
 	bw := w.(util.BufWriter)
 	link := node.(*ast.Link)
@@ -264,12 +268,13 @@ func renderLink(w io.Writer, source []byte, node ast.Node, entering bool, rc ren
 		return ast.WalkContinue, nil
 	}
 
-	if external {
-		_, _ = bw.WriteString(`<span class="visually-hidden">(新しいタブで開きます)</span>` +
-			`<i class="fa-solid fa-arrow-up-right-from-square external-link-icon" aria-hidden="true"></i>`)
+	if !external {
+		_, _ = bw.WriteString("</a>")
+		return ast.WalkContinue, nil
 	}
 
-	_, _ = bw.WriteString("</a>")
+	_, _ = bw.WriteString(`<span class="visually-hidden">(新しいタブで開きます)</span></a>` +
+		`<i class="fa-solid fa-arrow-up-right-from-square external-link-icon" aria-hidden="true"></i>`)
 
 	return ast.WalkContinue, nil
 }

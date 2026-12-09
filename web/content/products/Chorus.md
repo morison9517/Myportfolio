@@ -1,57 +1,79 @@
 ---
-# ★(仮)の付いた文章と写真は、表示を確かめるための見本。差し替えること。
-#   写真は今はカード用のロゴ画像を流用している。
-#   本物は web/static/images/products/Chorus/ に置き、Chorus/home.png のように書く。
 name: Chorus
 date: 2024-03
 event: Kloudハッカソン#4
 award: デザイン賞
 image: Chorus-dark.png
 outline: true
-summary: (仮)ここに1〜2文の概要が入ります。
+summary: 音楽が、人と人・まだ知らない音楽との架け橋になるSNS。Spotify の楽曲にコメントを添えて投稿し、ユーザー同士で共有できます。
 
-# ★使用技術・インフラ・リンクは somando.jp/products/chorus の掲載内容に合わせた見本。
-#   Spotify / gunicorn / インフラ3つは画像がまだ無いので「?」になる。
 tech:
   - Django
   - SQLite
-  - { name: Spotify, icon: tech/spotify.png }
+  - { name: Spotify Web API, icon: skills/spotify.png }
   - Nginx
-  - { name: gunicorn, icon: tech/gunicorn.png }
+  - { name: gunicorn, icon: skills/gunicorn.png }
 infra:
-  - { name: Virtual Machine, icon: infra/azure/virtual-machine.svg }
-  - { name: S3, icon: infra/aws/s3.svg }
-  - { name: Route 53, icon: infra/aws/route53.svg }
+  - { name: Azure Virtual Machine, icon: infra/VM.png }
+  - { name: Amazon S3, icon: infra/s3.png }
+  - { name: Amazon Route 53, icon: infra/route53.png }
 members:
-  - { name: (仮)共同制作者の名前, url: "https://github.com/" }
+  - { name: somando, url: "https://github.com/somando" }
 links:
   - { label: GitHub, url: "https://github.com/Ersteller-team/Chorus" }
   - { label: Speaker Deck, url: "https://speakerdeck.com/somando/chorus-kloudhatukason-number-4" }
   - { label: Kloudハッカソン#4 イベントレポート, url: "https://kloud.community/Report/kloud-hackathon-4" }
 ---
 
-## (仮)搭載した機能
+## 搭載した機能
 
-### (仮)Home
+Spotify Web API を使っているので、Spotify にある楽曲はすべて扱えます。
+どのページもスマホとPCの両方に対応しており、メニューはスマホでは画面の下、PCでは画面の左に出ます。
 
-- (仮)箇条書きはこのように書きます。
-- (仮)2つ目の項目です。
+### Home
 
-![(仮)Chorus のホーム画面のスクリーンショット](Chorus-dark.png "(仮)ホーム画面")
+- ユーザーが投稿した楽曲が並びます
+- アルバムアートを押すと、その楽曲のページへ移ります
 
-### (仮)Search
+![Chorus のホーム画面。投稿された楽曲のアルバムアートが3列のタイルで並び、左側にメニューがある](Chorus/home.png "Home")
 
-(仮)ここに機能の説明が入ります。
-段落の途中で改行しても、日本語の間に空白は入りません。
+### Song
 
-段落を分けたいときは、空行を1行入れます。
+- 楽曲ごとの情報と、その楽曲への投稿を見られます
+- Spotify の埋め込みプレイヤーで試聴できます
+- アーティスト名・アルバム名から、それぞれのページへ移れます
+- 同じ曲がほかのアルバムにも入っているときは、それも確認できます
+- このページから、そのまま投稿ページへ進めます
 
-## (仮)ハッカソン
+![楽曲のページ。アルバムアートと曲名、フォローボタン、Spotify の埋め込みプレイヤーが並ぶ](Chorus/song1.png "楽曲の情報と試聴") ![同じ楽曲のページの下のほう。ほかのアルバムに入っている同じ曲と、ユーザーの投稿が並ぶ](Chorus/song2.png "ほかのアルバムに入っている同じ曲と投稿")
 
-(仮)ここにイベントの様子が入ります。写真を同じ段落に並べると横並びになります。
+### Search
 
-![(仮)発表している様子](Chorus-dark.png "(仮)発表") ![(仮)表彰されている様子](Chorus-dark.png "(仮)授賞")
+- 検索結果を、楽曲・アーティスト・アルバム・プレイリストに分けて表示します
+- Spotify のリンクを貼り付けると、対応するページへ直接移ります
 
-## (仮)感想
+![検索画面。アーティスト名で検索した結果が、Tracks・Artists・Albums・Playlists のタブに分かれて並ぶ](Chorus/search.png "Search")
 
-(仮)文中のリンクは [Kloudハッカソン#4 のイベントレポート](https://kloud.community/Report/kloud-hackathon-4) のように書きます。外部のページは新しいタブで開きます。
+### Spotify
+
+- Spotify のアカウントでログインすると(OAuth 2.0)、最近再生した楽曲を取り込めます
+- 再生中は、いま流れている曲と再生キューを表示します
+- Spotify Premium の利用者は、再生・一時停止・曲戻し・曲送りを Chorus から操作できます
+
+![Spotify のページ。最近再生した楽曲が並び、再生中の曲に音符の印が付き、下に再生・一時停止・曲送りのボタンがある](Chorus/spotify.png "再生中の曲と、再生の操作")
+
+### My Library
+
+- Spotify のライブラリ(お気に入り・フォローしたもの)を、種類ごとに分けて表示します
+- ライブラリにある楽曲を、まとめて Chorus でフォローできます
+
+![マイライブラリの画面。Tracks のタブが選ばれ、「Tracksの楽曲を全てフォロー」ボタンの下に楽曲が並ぶ](Chorus/library.png "My Library")
+
+## ハッカソン
+
+高専生限定の [Kloudハッカソン#4](https://kloud.community/Report/kloud-hackathon-4) に2人チームで参加しました。
+2週間の開発期間で、Django を使ったモデルなどバックエンド部分を担当しました。
+
+見た目だけでなく「音楽でつながる」というアイデアも評価され、デザイン賞をいただきました。
+
+![授賞の様子。「Ersteller」のスライドの前で、賞を受け取っている](Chorus/award.jpg "デザイン賞の授賞")

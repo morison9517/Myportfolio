@@ -94,11 +94,14 @@ func products(c *gin.Context) {
 	}))
 }
 
+// wipMessage = 制作中の作品ページ(wip: true)に出す文言。
+const wipMessage = "鋭意制作中のページです！"
+
 // productDetail = 作品1件の詳細ページ(/products/Chorus など)。
 //
 //	:slug の部分に作品の Slug(web/content/products/ の .md のファイル名)が入る。
 //
-//	★.md が無い Slug は404。
+//	★.md が無い Slug は404。wip: true の作品も404(文言は wipMessage)。
 //	★大文字・小文字だけ違うとき(/products/chorus)は、正しい形へ移す(301)。
 //	  同じページが2つのURLで開けると、検索エンジンが別のページとして数えてしまう。
 func productDetail(c *gin.Context) {
@@ -112,6 +115,13 @@ func productDetail(c *gin.Context) {
 
 	if product.Slug != slug {
 		c.Redirect(http.StatusMovedPermanently, "/products/"+product.Slug)
+		return
+	}
+
+	// ★まだ説明を書いていない作品(設定欄に wip: true)は404にする。
+	//   中身の無いページが検索エンジンに載らないよう、200ではなく404で返す。
+	if product.WIP {
+		ShowErrorWithMessage(c, http.StatusNotFound, wipMessage)
 		return
 	}
 

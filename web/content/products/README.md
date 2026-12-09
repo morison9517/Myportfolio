@@ -39,6 +39,7 @@ image: Chorus-dark.png       # web/static/images/products/ の中のファイル
 wide_logo: true              # 横長の透明ロゴ向け。切らずに全体を出し、シルク色の下地を敷く
 outline: true                # 画像の端が背景色に近いとき、薄い枠線を付ける
 hide_on_top: true            # トップページには出さない(/products には出る)
+wip: true                    # 制作中。詳細ページは404で「鋭意制作中のページです！」と出る(カードは出る)
 summary: 1〜2文の概要。       # 題名の下に出る。検索結果やSNSの説明文にもなる(120文字まで)
 
 tech:                        # 使用技術

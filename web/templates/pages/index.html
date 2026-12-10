@@ -8,6 +8,41 @@
     <link rel="stylesheet" href="/static/css/reveal.css">
     <link rel="stylesheet" href="/static/css/page-loader.css">
 
+    {{/* ▼ 人物の情報(構造化データ / JSON-LD)
+
+         検索エンジンに「このサイトは誰のものか」を伝える。画面には何も出ない。
+         ひらがなの読みはここにだけ書いている(alternateName)。
+         「もりとう こうた」「もりとう」「こうた」のどれで検索されても
+         このページとつながるように、区切りあり・なしの両方を入れている。
+
+         ★プロフィールのあるトップページにだけ置くこと。
+           全ページに置くと、どのページがこの人のページか分からなくなる。
+         ★sameAs は About Me のSNSリンクと同じものにそろえる。
+         ★{{ .SiteURL }} は html/template が JSON の文字列として安全に埋める
+           (/ は \/ になるが、JSONとしては同じ意味)。 */}}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "森藤 滉太",
+      "familyName": "森藤",
+      "givenName": "滉太",
+      "alternateName": [
+        "もりとう こうた",
+        "もりとうこうた",
+        "Kota Morito",
+        "もりりん"
+      ],
+      "url": "{{ .SiteURL }}/",
+      "sameAs": [
+        "https://github.com/morison9517",
+        "https://x.com/mrrn456456",
+        "https://www.instagram.com/mrrn.balloon95",
+        "https://www.facebook.com/profile.php?id=100066339425358"
+      ]
+    }
+    </script>
+
     {{/* トップページの入り方を判断する。
 
            初めて開いた・更新した  → 読み込み画面(page-loading。閉じる係は page-loader.js)

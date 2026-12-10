@@ -317,6 +317,52 @@
     }
 }
 
+/* ===========================================================================
+   スマホでは作品詳細以外のページを一回り小さくする
+   ===========================================================================
+
+   実機で見ると、作品詳細以外のページは文字も部品も大きすぎた。
+   ブラウザで 80〜90% に縮小するとちょうどよかったので、その間の 87.5% にする。
+   作品詳細(#product-detail)は元から小さめに作ってあるので対象外。
+
+   ★文字や余白はほぼ rem で書いてあるので、基準の文字サイズを下げるだけで縮む。
+     px で決めてある写真やアイコンは --phone-scale を掛けて個別に縮める。
+   ★% で書くこと。px にすると、ブラウザで文字を大きくしている人の設定が効かなくなる。
+   ★:has() が使えないブラウザでは、このまとまりごと無視されて今までの大きさになる。 */
+@media (max-width: 768px) {
+    html:not(:has(#product-detail)) {
+        --phone-scale: 0.875;
+
+        font-size: calc(100% * var(--phone-scale));
+
+        /* 上下の余白(base.css)。画面幅 768px 以下ではどちらも最小値の 80px になる。 */
+        --section-pad-y: calc(80px * var(--phone-scale));
+        --sub-page-pad-bottom: calc(80px * var(--phone-scale));
+    }
+
+    html:not(:has(#product-detail)) .about-image img {
+        width: calc(250px * var(--phone-scale));
+        height: calc(250px * var(--phone-scale));
+    }
+
+    html:not(:has(#product-detail)) .skill-icon {
+        width: calc(58px * var(--phone-scale));
+        height: calc(58px * var(--phone-scale));
+        border-radius: calc(11px * var(--phone-scale));
+    }
+
+    /* Skills ページのアイコンは枠付きの別の大きさ(skills-page.css)。 */
+    html:not(:has(#product-detail)) #skills-page .skill-icon {
+        width: calc(48px * var(--phone-scale));
+        height: calc(48px * var(--phone-scale));
+        border-radius: calc(12px * var(--phone-scale));
+    }
+
+    html:not(:has(#product-detail)) .product-card img {
+        height: calc(136px * var(--phone-scale));
+    }
+}
+
 /* スマホの横向きなど、高さが足りない画面ではメニューの余白を詰める。
    ★画面幅の指定より強くしたいので、このファイルの最後に置く。 */
 @media (max-height: 560px) {
